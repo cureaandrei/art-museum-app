@@ -1,0 +1,41 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: notification-service
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_NOTIFICATION_HOST:localhost}:${POSTGRES_NOTIFICATION_PORT:5435}/notification_db
+    username: ${POSTGRES_NOTIFICATION_USERNAME:notification}
+    password: ${POSTGRES_NOTIFICATION_PASSWORD:notification}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  mail:
+    host: ${SMTP_HOST:localhost}
+    port: ${SMTP_PORT:1025}
+    username: ${SMTP_USERNAME:}
+    password: ${SMTP_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: ${SMTP_AUTH:false}
+          starttls:
+            enable: ${SMTP_STARTTLS:false}
+
+museum:
+  notification:
+    from-email: ${NOTIFICATION_FROM_EMAIL:no-reply@museum.local}
+    max-retries: 3
+    retry-interval-ms: 60000
+  twilio:
+    account-sid: ${TWILIO_ACCOUNT_SID:}
+    auth-token: ${TWILIO_AUTH_TOKEN:}
+    from-number: ${TWILIO_FROM_NUMBER:}
+    enabled: ${TWILIO_ENABLED:false}
+
+logging:
+  level:
+    com.museum: DEBUG

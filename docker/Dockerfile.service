@@ -1,0 +1,34 @@
+# Shared multi-stage build for any Spring Boot module in the reactor.
+# Pass MODULE=<module-name> as build arg.
+FROM maven:3.9-eclipse-temurin-21 AS build
+ARG MODULE
+WORKDIR /workspace
+
+COPY pom.xml ./
+COPY api-gateway/pom.xml api-gateway/pom.xml
+COPY user-service/pom.xml user-service/pom.xml
+COPY artwork-service/pom.xml artwork-service/pom.xml
+COPY notification-service/pom.xml notification-service/pom.xml
+COPY export-service/pom.xml export-service/pom.xml
+COPY statistics-service/pom.xml statistics-service/pom.xml
+
+RUN mvn -B -pl ${MODULE} -am dependency:go-offline -DskipTests
+
+COPY api-gateway/src api-gateway/src
+COPY user-service/src user-service/src
+COPY artwork-service/src artwork-service/src
+COPY notification-service/src notification-service/src
+COPY export-service/src export-service/src
+COPY statistics-service/src statistics-service/src
+
+RUN mvn -B -pl ${MODULE} -am package -DskipTests
+
+FROM eclipse-temurin:21-jre AS runtime
+ARG MODULE
+WORKDIR /app
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends wget \
+    && rm -rf /var/lib/apt/lists/*
+COPY --from=build /workspace/${MODULE}/target/${MODULE}.jar /app/app.jar
+EXPOSE 8080
+ENTRYPOINT ["java","-jar","/app/app.jar"]

@@ -1,0 +1,239 @@
+name: museum-platform
+
+x-jwt-env: &jwt-env
+  MUSEUM_JWT_SECRET: ${MUSEUM_JWT_SECRET:-dev-secret-change-me-in-production-min-32-bytes}
+  MUSEUM_JWT_ISSUER: ${MUSEUM_JWT_ISSUER:-museum-platform}
+
+services:
+  # ---------------- Databases ----------------
+  artwork-db:
+    image: postgres:16-alpine
+    container_name: museum-artwork-db
+    environment:
+      POSTGRES_DB: artwork_db
+      POSTGRES_USER: ${ARTWORK_DB_USER:-artwork}
+      POSTGRES_PASSWORD: ${ARTWORK_DB_PASSWORD:-artwork}
+    volumes:
+      - artwork-db-data:/var/lib/postgresql/data
+      - ./docker/init-scripts/01-artwork-db.sql:/docker-entrypoint-initdb.d/01-artwork-db.sql:ro
+    ports:
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${ARTWORK_DB_USER:-artwork} -d artwork_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  user-db:
+    image: postgres:16-alpine
+    container_name: museum-user-db
+    environment:
+      POSTGRES_DB: user_db
+      POSTGRES_USER: ${USER_DB_USER:-user}
+      POSTGRES_PASSWORD: ${USER_DB_PASSWORD:-user}
+    volumes:
+      - user-db-data:/var/lib/postgresql/data
+      - ./docker/init-scripts/02-user-db.sql:/docker-entrypoint-initdb.d/02-user-db.sql:ro
+    ports:
+      - "5434:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${USER_DB_USER:-user} -d user_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: museum-mailhog
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
+  notification-db:
+    image: postgres:16-alpine
+    container_name: museum-notification-db
+    environment:
+      POSTGRES_DB: notification_db
+      POSTGRES_USER: ${NOTIFICATION_DB_USER:-notification}
+      POSTGRES_PASSWORD: ${NOTIFICATION_DB_PASSWORD:-notification}
+    volumes:
+      - notification-db-data:/var/lib/postgresql/data
+      - ./docker/init-scripts/03-notification-db.sql:/docker-entrypoint-initdb.d/03-notification-db.sql:ro
+    ports:
+      - "5435:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${NOTIFICATION_DB_USER:-notification} -d notification_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ---------------- Microservices ----------------
+  user-service:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.service
+      args:
+        MODULE: user-service
+    container_name: museum-user-service
+    environment:
+      <<: *jwt-env
+      SPRING_DATASOURCE_URL: jdbc:postgresql://user-db:5432/user_db
+      SPRING_DATASOURCE_USERNAME: ${USER_DB_USER:-user}
+      SPRING_DATASOURCE_PASSWORD: ${USER_DB_PASSWORD:-user}
+      MUSEUM_NOTIFICATION_SERVICE_URL: http://notification-service:8083
+    depends_on:
+      user-db:
+        condition: service_healthy
+    ports:
+      - "8082:8082"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8082/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  artwork-service:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.service
+      args:
+        MODULE: artwork-service
+    container_name: museum-artwork-service
+    environment:
+      <<: *jwt-env
+      SPRING_DATASOURCE_URL: jdbc:postgresql://artwork-db:5432/artwork_db
+      SPRING_DATASOURCE_USERNAME: ${ARTWORK_DB_USER:-artwork}
+      SPRING_DATASOURCE_PASSWORD: ${ARTWORK_DB_PASSWORD:-artwork}
+    depends_on:
+      artwork-db:
+        condition: service_healthy
+    ports:
+      - "8081:8081"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8081/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  notification-service:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.service
+      args:
+        MODULE: notification-service
+    container_name: museum-notification-service
+    environment:
+      <<: *jwt-env
+      SPRING_DATASOURCE_URL: jdbc:postgresql://notification-db:5432/notification_db
+      SPRING_DATASOURCE_USERNAME: ${NOTIFICATION_DB_USER:-notification}
+      SPRING_DATASOURCE_PASSWORD: ${NOTIFICATION_DB_PASSWORD:-notification}
+      SPRING_MAIL_HOST: ${SMTP_HOST:-mailhog}
+      SPRING_MAIL_PORT: ${SMTP_PORT:-1025}
+      SPRING_MAIL_USERNAME: ${SMTP_USER:-}
+      SPRING_MAIL_PASSWORD: ${SMTP_PASSWORD:-}
+      MUSEUM_NOTIFICATION_TWILIO_ENABLED: ${TWILIO_ENABLED:-false}
+      MUSEUM_NOTIFICATION_TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID:-}
+      MUSEUM_NOTIFICATION_TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN:-}
+      MUSEUM_NOTIFICATION_TWILIO_FROM_NUMBER: ${TWILIO_FROM_NUMBER:-}
+    depends_on:
+      notification-db:
+        condition: service_healthy
+      mailhog:
+        condition: service_started
+    ports:
+      - "8083:8083"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8083/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  export-service:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.service
+      args:
+        MODULE: export-service
+    container_name: museum-export-service
+    environment:
+      <<: *jwt-env
+    ports:
+      - "8084:8084"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8084/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  statistics-service:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.service
+      args:
+        MODULE: statistics-service
+    container_name: museum-statistics-service
+    environment:
+      <<: *jwt-env
+      MUSEUM_ARTWORK_SERVICE_URL: http://artwork-service:8081
+    depends_on:
+      artwork-service:
+        condition: service_healthy
+    ports:
+      - "8085:8085"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8085/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.service
+      args:
+        MODULE: api-gateway
+    container_name: museum-api-gateway
+    environment:
+      <<: *jwt-env
+      MUSEUM_GATEWAY_USER_SERVICE_URI: http://user-service:8082
+      MUSEUM_GATEWAY_ARTWORK_SERVICE_URI: http://artwork-service:8081
+      MUSEUM_GATEWAY_NOTIFICATION_SERVICE_URI: http://notification-service:8083
+      MUSEUM_GATEWAY_EXPORT_SERVICE_URI: http://export-service:8084
+      MUSEUM_GATEWAY_STATISTICS_SERVICE_URI: http://statistics-service:8085
+    depends_on:
+      user-service:
+        condition: service_healthy
+      artwork-service:
+        condition: service_healthy
+      notification-service:
+        condition: service_healthy
+      export-service:
+        condition: service_healthy
+      statistics-service:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # ---------------- Frontend ----------------
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8080}
+    container_name: museum-frontend
+    depends_on:
+      api-gateway:
+        condition: service_started
+    ports:
+      - "3000:80"
+
+volumes:
+  artwork-db-data:
+  user-db-data:
+  notification-db-data:

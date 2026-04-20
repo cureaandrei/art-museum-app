@@ -1,0 +1,38 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: user-service
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_USER_HOST:localhost}:${POSTGRES_USER_PORT:5434}/user_db
+    username: ${POSTGRES_USER_USERNAME:user}
+    password: ${POSTGRES_USER_PASSWORD:user}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc.lob.non_contextual_creation: true
+        format_sql: true
+    open-in-view: false
+
+museum:
+  jwt:
+    # 256-bit secret (override in env). Base64-encoded 32+ random bytes.
+    secret: ${JWT_SECRET:c2VjcmV0LWtleS1mb3ItbXVzZXVtLWFwcC1jaGFuZ2UtbWUtcGxlYXNlLW5vdy0xMjM0NTY3ODkw}
+    issuer: museum-platform
+    access-token-ttl-seconds: 900       # 15 min
+    refresh-token-ttl-seconds: 1209600  # 14 days
+  notification:
+    base-url: ${NOTIFICATION_BASE_URL:http://localhost:8083}
+
+logging:
+  level:
+    org.springframework.security: INFO
+    com.museum: DEBUG
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html

@@ -1,0 +1,79 @@
+{
+  "app": { "title": "Plateforme du musée" },
+  "nav": {
+    "artworks": "Œuvres",
+    "artists": "Artistes",
+    "statistics": "Statistiques",
+    "export": "Exportation",
+    "users": "Utilisateurs",
+    "login": "Connexion",
+    "logout": "Déconnexion",
+    "language": "Langue"
+  },
+  "login": {
+    "title": "Connexion",
+    "username": "Nom d'utilisateur",
+    "password": "Mot de passe",
+    "submit": "Se connecter",
+    "error": "Nom d'utilisateur ou mot de passe invalide"
+  },
+  "artworks": {
+    "title": "Œuvres",
+    "search": "Rechercher par titre",
+    "filterType": "Type",
+    "filterStatus": "Statut",
+    "all": "Tous",
+    "create": "Nouvelle œuvre",
+    "title_field": "Titre",
+    "artist": "Artiste",
+    "type": "Type",
+    "status": "Statut",
+    "year": "Année",
+    "price": "Prix",
+    "currency": "Devise",
+    "addedOn": "Ajoutée",
+    "actions": "Actions",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "markSold": "Marquer comme vendue",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "deleted": "Œuvre supprimée",
+    "saved": "Œuvre enregistrée",
+    "sold": "Œuvre vendue",
+    "confirmDelete": "Supprimer cette œuvre ?"
+  },
+  "artists": {
+    "title": "Artistes",
+    "create": "Nouvel artiste",
+    "name": "Nom",
+    "country": "Pays",
+    "birthYear": "Année de naissance",
+    "deathYear": "Année de décès"
+  },
+  "statistics": {
+    "title": "Statistiques",
+    "loading": "Chargement des statistiques..."
+  },
+  "export": {
+    "title": "Exportation",
+    "format": "Format",
+    "download": "Télécharger",
+    "preparing": "Préparation du fichier...",
+    "noData": "Aucune œuvre à exporter"
+  },
+  "users": {
+    "title": "Gestion des utilisateurs",
+    "create": "Nouvel utilisateur",
+    "username": "Nom d'utilisateur",
+    "email": "E-mail",
+    "phone": "Téléphone",
+    "role": "Rôle"
+  },
+  "common": {
+    "loading": "Chargement...",
+    "error": "Une erreur s'est produite",
+    "back": "Retour",
+    "close": "Fermer"
+  }
+}

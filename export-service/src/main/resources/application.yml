@@ -1,0 +1,25 @@
+server:
+  port: 8084
+
+spring:
+  application:
+    name: export-service
+  jackson:
+    default-property-inclusion: non_null
+    serialization:
+      write-dates-as-timestamps: false
+
+museum:
+  jwt:
+    secret: ${MUSEUM_JWT_SECRET:dev-secret-change-me-in-production-min-32-bytes}
+    issuer: ${MUSEUM_JWT_ISSUER:museum-platform}
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+logging:
+  level:
+    com.museum.export: INFO

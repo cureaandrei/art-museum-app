@@ -1,0 +1,79 @@
+{
+  "app": { "title": "Museum-Plattform" },
+  "nav": {
+    "artworks": "Kunstwerke",
+    "artists": "Künstler",
+    "statistics": "Statistiken",
+    "export": "Export",
+    "users": "Benutzer",
+    "login": "Anmelden",
+    "logout": "Abmelden",
+    "language": "Sprache"
+  },
+  "login": {
+    "title": "Anmelden",
+    "username": "Benutzername",
+    "password": "Passwort",
+    "submit": "Anmelden",
+    "error": "Ungültiger Benutzername oder Passwort"
+  },
+  "artworks": {
+    "title": "Kunstwerke",
+    "search": "Nach Titel suchen",
+    "filterType": "Typ",
+    "filterStatus": "Status",
+    "all": "Alle",
+    "create": "Neues Kunstwerk",
+    "title_field": "Titel",
+    "artist": "Künstler",
+    "type": "Typ",
+    "status": "Status",
+    "year": "Jahr",
+    "price": "Preis",
+    "currency": "Währung",
+    "addedOn": "Hinzugefügt",
+    "actions": "Aktionen",
+    "edit": "Bearbeiten",
+    "delete": "Löschen",
+    "markSold": "Als verkauft markieren",
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "deleted": "Kunstwerk gelöscht",
+    "saved": "Kunstwerk gespeichert",
+    "sold": "Kunstwerk verkauft",
+    "confirmDelete": "Dieses Kunstwerk löschen?"
+  },
+  "artists": {
+    "title": "Künstler",
+    "create": "Neuer Künstler",
+    "name": "Name",
+    "country": "Land",
+    "birthYear": "Geburtsjahr",
+    "deathYear": "Todesjahr"
+  },
+  "statistics": {
+    "title": "Statistiken",
+    "loading": "Statistiken werden geladen..."
+  },
+  "export": {
+    "title": "Exportieren",
+    "format": "Format",
+    "download": "Herunterladen",
+    "preparing": "Datei wird vorbereitet...",
+    "noData": "Keine Kunstwerke zum Exportieren"
+  },
+  "users": {
+    "title": "Benutzerverwaltung",
+    "create": "Neuer Benutzer",
+    "username": "Benutzername",
+    "email": "E-Mail",
+    "phone": "Telefon",
+    "role": "Rolle"
+  },
+  "common": {
+    "loading": "Wird geladen...",
+    "error": "Etwas ist schief gelaufen",
+    "back": "Zurück",
+    "close": "Schließen"
+  }
+}
